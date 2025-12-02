@@ -1,0 +1,37 @@
+
+1. Utilizați pentru texturare imagini cu transparență și fără. Ce observați?
+
+Dacă se aplică texturi fără canal alpha, acestea acoperă integral suprafața obiectului 3D, mascând complet geometria și oferind un aspect uniform, opac.
+
+În schimb, folosirea imaginilor cu transparență permite ca zonele transparente să lase vizibilă geometria sau alte obiecte din spatele suprafeței. Pentru ca efectul să fie redat corect, este necesară activarea mecanismului de blending în OpenGL. Astfel se pot obține efecte vizuale precum suprafețe translucide sau decupaje. În aceste situații, ordinea de desenare devine esențială: obiectele transparente trebuie randate după cele opace și de la distanță spre apropiere, pentru a evita artefacte vizuale.
+
+2. Ce formate de imagine pot fi aplicate în procesul de texturare în OpenGL?
+
+
+În OpenGL se pot utiliza mai multe formate grafice, însă ele trebuie încărcate prin biblioteci externe. Printre cele mai folosite se numără:
+
+BMP – format simplu, necomprimat, ușor de interpretat.
+
+PNG – suportă transparență prin canal alpha și oferă compresie fără pierderi.
+
+JPEG/JPG – are compresie cu pierderi, nu include transparență, dar este potrivit pentru fotografii.
+
+TGA – acceptă transparență și este des utilizat în aplicații grafice.
+
+DDS – format optimizat pentru texturi, cu suport pentru compresie și mipmaps.
+
+OpenGL nu știe să citească direct aceste fișiere, motiv pentru care se folosesc librării precum stb_image, DevIL sau FreeImage, care transformă imaginile în date brute (array-uri) utilizabile de GPU.
+
+3. Specificați ce se întâmplă atunci când se modifică culoarea (prin manipularea canalelor RGB) obiectului texturat
+
+
+Efectul depinde de modul de combinare a culorii obiectului cu textura. În modul de modulație, valorile RGB ale obiectului se înmulțesc cu cele ale texturii. Astfel, un obiect roșu suprapus cu o textură verde va rezulta într-o suprafață neagră, deoarece combinația (1,0,0) × (0,1,0) = (0,0,0). Dacă obiectul este alb, textura își păstrează culorile originale, iar dacă obiectul are o nuanță de gri, textura va fi vizibil mai întunecată.
+
+În modurile decal sau replace, culoarea obiectului nu mai contează, fiind folosită exclusiv culoarea texturii. Acest lucru permite aplicarea directă a texturilor fără influența culorii de bază, dar și realizarea de efecte precum nuanțarea sau combinarea cu iluminarea.
+
+4. Ce deosebiri există între scena ce utilizează obiecte texturate în modul iluminare activat, respectiv dezactivat?
+Atunci când iluminarea este dezactivată, texturile apar exact cu paleta lor originală, fără umbre sau variații de intensitate. Rezultatul este o scenă plată, lipsită de profunzime, unde obiectele par mai puțin realiste.
+
+Cu iluminarea activată, texturile sunt influențate de calculele de lumină: componentele difuze, speculare și ambientale modifică modul în care culorile sunt percepute. Suprafețele capătă umbre, reflexii și variații de intensitate, ceea ce le conferă volum și realism. Normalele obiectelor joacă un rol important în modul în care lumina interacționează cu textura, iar proprietăți precum luciul sau strălucirea materialului se combină cu detaliile texturii.
+
+Astfel, iluminarea activată transformă scena într-una mult mai credibilă și tridimensională, în timp ce dezactivarea ei lasă obiectele cu un aspect simplu și uniform.
